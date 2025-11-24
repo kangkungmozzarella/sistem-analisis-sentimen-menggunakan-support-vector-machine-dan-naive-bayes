@@ -1,0 +1,1039 @@
+{% extends "layouts/main_layout.html" %}
+
+{% block title %}{{ title }} - Analisis Sentimen E-commerce{% endblock %}
+
+{% block content %}
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <!-- Page Title -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="mb-0">
+                    <i class="ph ph-chart-line me-2"></i>Hasil Analisis Sentimen
+                </h3>
+                <p class="text-gray-600">Hasil analisis sentimen ulasan produk e-commerce Tokopedia menggunakan algoritma SVM & Naive Bayes</p>
+            </div>
+        </div>
+
+        <!-- Research Summary Cards - DATA AKTUAL -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-info">
+                    <div class="card-body text-center text-white">
+                        <i class="ph ph-database" style="font-size: 2rem;"></i>
+                        <h4 class="mt-2 mb-1">{{ dataset_info.total_rows }}</h4>
+                        <small>Total Dataset Awal</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-primary">
+                    <div class="card-body text-center text-white">
+                        <i class="ph ph-gear" style="font-size: 2rem;"></i>
+                        <h4 class="mt-2 mb-1">{{ feature_extraction_info.results.num_features }}</h4>
+                        <small>TF-IDF Features</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-success">
+                    <div class="card-body text-center text-white">
+                        <i class="ph ph-trophy" style="font-size: 2rem;"></i>
+                        <h4 class="mt-2 mb-1">{{ final_comparison.recommendation.best_model }}</h4>
+                        <small>Model Terbaik</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-warning">
+                    <div class="card-body text-center text-white">
+                        <i class="ph ph-percent" style="font-size: 2rem;"></i>
+                        <h4 class="mt-2 mb-1">{{ "%.2f"|format(final_comparison.performance_summary.svm.test_accuracy * 100) }}%</h4>
+                        <small>Akurasi {{ final_comparison.recommendation.best_model }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="analysisTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+                            <i class="ph ph-chart-pie me-2"></i>Dataset Overview
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="preprocessing-tab" data-bs-toggle="tab" data-bs-target="#preprocessing" type="button" role="tab">
+                            <i class="ph ph-gear-fine me-2"></i>Preprocessing
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="models-tab" data-bs-toggle="tab" data-bs-target="#models" type="button" role="tab">
+                            <i class="ph ph-robot me-2"></i>Model Evaluation
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="features-tab" data-bs-toggle="tab" data-bs-target="#features" type="button" role="tab">
+                            <i class="ph ph-list-dashes me-2"></i>TF-IDF Features
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="summary-tab" data-bs-toggle="tab" data-bs-target="#summary" type="button" role="tab">
+                            <i class="ph ph-note me-2"></i>Research Summary
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="analysisTabContent">
+            <!-- Dataset Overview Tab -->
+            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                <div class="row">
+                    <!-- Dataset Statistics -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-info me-2"></i>Dataset Statistics
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Total data awal:</strong></td>
+                                                <td>{{ dataset_info.total_rows }} ulasan</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Setelah preprocessing:</strong></td>
+                                                <td>{{ preprocessing_info.statistics.data_after_cleaning }} ulasan</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Binary classification:</strong></td>
+                                                <td>{{ binary_data_info.data_after_filtering }} ulasan</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Data Netral dihapus:</strong></td>
+                                                <td>{{ lexicon_data.sentiment_distribution.Netral }} ulasan</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Training data:</strong></td>
+                                                <td>{{ splitting_info.train_size }} ulasan ({{ "%.0f"|format((splitting_info.train_size / splitting_info.total_data) * 100) }}%)</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Testing data:</strong></td>
+                                                <td>{{ splitting_info.test_size_actual }} ulasan ({{ "%.0f"|format((splitting_info.test_size_actual / splitting_info.total_data) * 100) }}%)</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Distribusi Sentimen Awal -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-chart-donut me-2"></i>Distribusi Sentimen (Auto-labeling Lexicon)
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="sentimentDistributionChart"></div>
+                                <div class="mt-3">
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <span class="badge bg-success fs-6">{{ lexicon_data.sentiment_distribution.Positif }}</span>
+                                            <br><small class="text-muted">Positif ({{ "%.2f"|format(lexicon_data.sentiment_percentages.Positif) }}%)</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="badge bg-danger fs-6">{{ lexicon_data.sentiment_distribution.Negatif }}</span>
+                                            <br><small class="text-muted">Negatif ({{ "%.2f"|format(lexicon_data.sentiment_percentages.Negatif) }}%)</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="badge bg-warning fs-6">{{ lexicon_data.sentiment_distribution.Netral }}</span>
+                                            <br><small class="text-muted">Netral ({{ "%.2f"|format(lexicon_data.sentiment_percentages.Netral) }}%)</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Splitting -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-split-horizontal me-2"></i>Data Splitting (Binary Classification)
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="dataSplitChart"></div>
+                                <div class="mt-3 text-center">
+                                    <p class="mb-2"><strong>Total Binary Data: {{ binary_data_info.data_after_filtering }} ulasan</strong></p>
+                                    <small class="text-muted">Hanya data Positif dan Negatif yang digunakan untuk training model</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Balance Ratio -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-scales me-2"></i>Data Balance Analysis
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <h4 class="text-success">{{ binary_data_info.binary_distribution.Positif }}</h4>
+                                        <small>Positif ({{ "%.2f"|format(binary_data_info.binary_percentages.Positif) }}%)</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <h4 class="text-danger">{{ binary_data_info.binary_distribution.Negatif }}</h4>
+                                        <small>Negatif ({{ "%.2f"|format(binary_data_info.binary_percentages.Negatif) }}%)</small>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="alert alert-warning text-center">
+                                    <strong>Balance Ratio: {{ "%.3f"|format(binary_data_info.balance_ratio) }}</strong><br>
+                                    <small>Dataset imbalanced - dominan positif</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preprocessing Tab -->
+            <div class="tab-pane fade" id="preprocessing" role="tabpanel">
+                <div class="row">
+                    <!-- Pipeline Steps -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-gear-fine me-2"></i>Pipeline Preprocessing
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <ol class="list-group list-group-numbered">
+                                    {% for step in preprocessing_info.steps %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                                        <div class="ms-2 me-auto">
+                                            <div class="fw-bold">
+                                                {% if step == "text_cleaning" %}Text Cleaning
+                                                {% elif step == "stopword_removal" %}Stopword Removal
+                                                {% elif step == "stemming" %}Stemming
+                                                {% endif %}
+                                            </div>
+                                            {% if step == "text_cleaning" %}Remove URL, mentions, numbers, punctuation
+                                            {% elif step == "stopword_removal" %}Sastrawi StopWordRemover untuk Bahasa Indonesia
+                                            {% elif step == "stemming" %}Sastrawi Stemmer untuk kata dasar Bahasa Indonesia
+                                            {% endif %}
+                                        </div>
+                                        <span class="badge bg-success rounded-pill">✓</span>
+                                    </li>
+                                    {% endfor %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                                        <div class="ms-2 me-auto">
+                                            <div class="fw-bold">Auto-labeling</div>
+                                            Lexicon-based sentiment labeling
+                                        </div>
+                                        <span class="badge bg-success rounded-pill">✓</span>
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preprocessing Statistics -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-chart-line me-2"></i>Preprocessing Statistics
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Avg. panjang asli:</strong></td>
+                                                <td>{{ "%.1f"|format(preprocessing_info.statistics.original_avg_length) }} karakter</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Avg. setelah cleaning:</strong></td>
+                                                <td>{{ "%.1f"|format(preprocessing_info.statistics.clean_avg_length) }} karakter</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Avg. setelah preprocessing:</strong></td>
+                                                <td>{{ "%.1f"|format(preprocessing_info.statistics.preprocessed_avg_length) }} karakter</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Reduction rate:</strong></td>
+                                                <td>{{ "%.1f"|format(((preprocessing_info.statistics.original_avg_length - preprocessing_info.statistics.preprocessed_avg_length) / preprocessing_info.statistics.original_avg_length) * 100) }}%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature Extraction Parameters -->
+                    <div class="col-lg-12 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-sliders me-2"></i>TF-IDF Feature Extraction Parameters
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <table class="table table-sm">
+                                            <tbody>
+                                                <tr>
+                                                    <td><strong>Max Features:</strong></td>
+                                                    <td>{{ "{:,}".format(feature_extraction_info.vectorizer_params.max_features) }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Features Used:</strong></td>
+                                                    <td>{{ "{:,}".format(feature_extraction_info.results.num_features) }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Min DF:</strong></td>
+                                                    <td>{{ feature_extraction_info.vectorizer_params.min_df }} (kata minimal muncul di {{ feature_extraction_info.vectorizer_params.min_df }} dokumen)</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <table class="table table-sm">
+                                            <tbody>
+                                                <tr>
+                                                    <td><strong>Max DF:</strong></td>
+                                                    <td>{{ feature_extraction_info.vectorizer_params.max_df }} (kata maksimal di {{ "%.0f"|format(feature_extraction_info.vectorizer_params.max_df * 100) }}% dokumen)</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>N-gram Range:</strong></td>
+                                                    <td>({{ feature_extraction_info.vectorizer_params.ngram_range[0] }},{{ feature_extraction_info.vectorizer_params.ngram_range[1] }}) - Unigram & Bigram</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Vocab Size:</strong></td>
+                                                    <td>{{ "{:,}".format(feature_extraction_info.results.vocab_size) }} unique terms</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Evaluation Tab -->
+            <div class="tab-pane fade" id="models" role="tabpanel">
+                <div class="row">
+                    <!-- Model Comparison Chart -->
+                    <div class="col-lg-12 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-chart-bar me-2"></i>Perbandingan Metrik Evaluasi
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="modelComparisonChart"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Performance Table - DATA AKTUAL -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-table me-2"></i>Performance Summary (Testing Set)
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th style="width: 25%; color: white !important;">Metrik</th>
+                                                <th style="width: 20%; color: white !important;">SVM</th>
+                                                <th style="width: 20%; color: white !important;">Naive Bayes</th>
+                                                <th style="width: 15%; color: white !important;">Selisih</th>
+                                                <th style="width: 20%; color: white !important;">Winner</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody style="background-color: white !important;">
+                                            <tr style="background-color: white !important;">
+                                                <td style="color: #333 !important; font-weight: bold;">Accuracy</td>
+                                                <td style="color: #0066cc !important;">
+                                                    {{ "%.4f"|format(svm_results.testing_metrics.accuracy) }}<br>
+                                                    <small style="color: #666 !important;">({{ "%.2f"|format(svm_results.testing_metrics.accuracy * 100) }}%)</small>
+                                                </td>
+                                                <td style="color: #ff8800 !important;">
+                                                    {{ "%.4f"|format(nb_results.testing_metrics.accuracy) }}<br>
+                                                    <small style="color: #666 !important;">({{ "%.2f"|format(nb_results.testing_metrics.accuracy * 100) }}%)</small>
+                                                </td>
+                                                <td style="color: #28a745 !important;">+{{ "%.4f"|format(svm_results.testing_metrics.accuracy - nb_results.testing_metrics.accuracy) }}</td>
+                                                <td><span class="badge bg-success fs-6">{{ final_comparison.winners.accuracy }}</span></td>
+                                            </tr>
+                                            <tr style="background-color: #f8f9fa !important;">
+                                                <td style="color: #333 !important; font-weight: bold;">Precision (Weighted)</td>
+                                                <td style="color: #0066cc !important;">{{ "%.4f"|format(svm_results.testing_metrics.precision) }}</td>
+                                                <td style="color: #ff8800 !important;">{{ "%.4f"|format(nb_results.testing_metrics.precision) }}</td>
+                                                <td style="color: #28a745 !important;">+{{ "%.4f"|format(svm_results.testing_metrics.precision - nb_results.testing_metrics.precision) }}</td>
+                                                <td><span class="badge bg-success fs-6">SVM</span></td>
+                                            </tr>
+                                            <tr style="background-color: white !important;">
+                                                <td style="color: #333 !important; font-weight: bold;">Recall (Weighted)</td>
+                                                <td style="color: #0066cc !important;">{{ "%.4f"|format(svm_results.testing_metrics.recall) }}</td>
+                                                <td style="color: #ff8800 !important;">{{ "%.4f"|format(nb_results.testing_metrics.recall) }}</td>
+                                                <td style="color: #28a745 !important;">+{{ "%.4f"|format(svm_results.testing_metrics.recall - nb_results.testing_metrics.recall) }}</td>
+                                                <td><span class="badge bg-success fs-6">SVM</span></td>
+                                            </tr>
+                                            <tr style="background-color: #f8f9fa !important;">
+                                                <td style="color: #333 !important; font-weight: bold;">F1-Score (Weighted)</td>
+                                                <td style="color: #0066cc !important;">{{ "%.4f"|format(svm_results.testing_metrics.f1_score) }}</td>
+                                                <td style="color: #ff8800 !important;">{{ "%.4f"|format(nb_results.testing_metrics.f1_score) }}</td>
+                                                <td style="color: #28a745 !important;">+{{ "%.4f"|format(svm_results.testing_metrics.f1_score - nb_results.testing_metrics.f1_score) }}</td>
+                                                <td><span class="badge bg-success fs-6">{{ final_comparison.winners.f1_score }}</span></td>
+                                            </tr>
+                                            <tr style="background-color: #fff3cd !important; border: 1px solid #ffeaa7 !important;">
+                                                <td style="color: #333 !important; font-weight: bold;">Training Time</td>
+                                                <td style="color: #0066cc !important;">
+                                                    {{ "%.4f"|format(svm_results.timing.training_time) }}<br>
+                                                    <small style="color: #666 !important;">detik</small>
+                                                </td>
+                                                <td style="color: #ff8800 !important;">
+                                                    {{ "%.4f"|format(nb_results.timing.training_time) }}<br>
+                                                    <small style="color: #666 !important;">detik</small>
+                                                </td>
+                                                <td style="color: #dc3545 !important;">+{{ "%.4f"|format(svm_results.timing.training_time - nb_results.timing.training_time) }}</td>
+                                                <td><span class="badge bg-info fs-6">{{ final_comparison.winners.speed }}</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <!-- Summary Stats -->
+                                <div class="mt-3">
+                                    <div class="row text-center">
+                                        <div class="col-3">
+                                            <div class="border rounded p-2">
+                                                <strong class="text-success">SVM Wins</strong><br>
+                                                <small class="text-muted">4/5 metrics</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="border rounded p-2">
+                                                <strong class="text-info">NB Wins</strong><br>
+                                                <small class="text-muted">1/5 metrics</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="border rounded p-2 bg-light">
+                                                <strong class="text-primary">Best Model: {{ final_comparison.recommendation.best_model }}</strong><br>
+                                                <small class="text-muted">Overall Winner</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Info -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-info me-2"></i>Model Parameters
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="text-primary">SVM Parameters:</h6>
+                                <ul class="list-unstyled small">
+                                    <li>• Kernel: {{ svm_results.model_params.kernel|title }}</li>
+                                    <li>• C (Regularization): {{ svm_results.model_params.C }}</li>
+                                    <li>• Random State: {{ svm_results.model_params.random_state }}</li>
+                                    <li>• Support Vectors: {{ svm_results.model_info.n_support_vectors }}</li>
+                                </ul>
+                                
+                                <h6 class="text-warning mt-3">Naive Bayes Parameters:</h6>
+                                <ul class="list-unstyled small">
+                                    <li>• Type: Multinomial</li>
+                                    <li>• Alpha (Smoothing): {{ nb_results.model_params.alpha }}</li>
+                                    <li>• Fit Prior: {{ nb_results.model_params.fit_prior|title }}</li>
+                                    <li>• Features: {{ nb_results.model_info.n_features }}</li>
+                                </ul>
+
+                                <div class="alert alert-success mt-3">
+                                    <strong>Hasil:</strong><br>
+                                    {{ final_comparison.recommendation.best_model }} menang di 4/5 metrik utama
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confusion Matrix -->
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-matrix-logo me-2"></i>Confusion Matrix - SVM
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="confusionMatrixSVM"></div>
+                                <div class="mt-2 text-center">
+                                    <small class="text-muted">
+                                        True Negative: {{ svm_results.confusion_matrix[0][0] }} | 
+                                        False Positive: {{ svm_results.confusion_matrix[0][1] }} | 
+                                        False Negative: {{ svm_results.confusion_matrix[1][0] }} | 
+                                        True Positive: {{ svm_results.confusion_matrix[1][1] }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-matrix-logo me-2"></i>Confusion Matrix - Naive Bayes
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="confusionMatrixNB"></div>
+                                <div class="mt-2 text-center">
+                                    <small class="text-muted">
+                                        True Negative: {{ nb_results.confusion_matrix[0][0] }} | 
+                                        False Positive: {{ nb_results.confusion_matrix[0][1] }} | 
+                                        False Negative: {{ nb_results.confusion_matrix[1][0] }} | 
+                                        True Positive: {{ nb_results.confusion_matrix[1][1] }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TF-IDF Features Tab -->
+            <div class="tab-pane fade" id="features" role="tabpanel">
+                <div class="row">
+                    <!-- Top Features Chart -->
+                    <div class="col-lg-12 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-ranking me-2"></i>Top {{ feature_extraction_info.top_features|length }} TF-IDF Features
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="topFeaturesChart"></div>
+                                <div class="mt-3">
+                                    <p class="text-muted small">
+                                        <strong>Interpretasi:</strong> Features dengan TF-IDF score tinggi adalah kata-kata yang paling membedakan antar dokumen. 
+                                        Top feature "{{ feature_extraction_info.top_features[0].feature }}" dengan score {{ "%.4f"|format(feature_extraction_info.top_features[0].score) }} 
+                                        menunjukkan kata yang sangat penting dalam klasifikasi sentimen.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Features Table -->
+                    <div class="col-lg-12 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-list me-2"></i>Top Features Detail
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <table class="table table-sm table-hover">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Rank</th>
+                                                    <th>Feature</th>
+                                                    <th>TF-IDF Score</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for feature in feature_extraction_info.top_features[:10] %}
+                                                <tr>
+                                                    <td>{{ loop.index }}</td>
+                                                    <td><strong>{{ feature.feature }}</strong></td>
+                                                    <td>{{ "%.4f"|format(feature.score) }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <table class="table table-sm table-hover">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Rank</th>
+                                                    <th>Feature</th>
+                                                    <th>TF-IDF Score</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for feature in feature_extraction_info.top_features[10:20] %}
+                                                <tr>
+                                                    <td>{{ loop.index + 10 }}</td>
+                                                    <td><strong>{{ feature.feature }}</strong></td>
+                                                    <td>{{ "%.4f"|format(feature.score) }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Research Summary Tab -->
+            <div class="tab-pane fade" id="summary" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="ph ph-file-text me-2"></i>Research Summary & Kesimpulan
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <h6><i class="ph ph-target me-2 text-primary"></i>Objective Penelitian</h6>
+                                        <p class="text-muted">
+                                            Membandingkan performa algoritma <strong>Support Vector Machine (SVM)</strong> dan 
+                                            <strong>Multinomial Naive Bayes</strong> untuk analisis sentimen ulasan produk e-commerce pada platform Tokopedia.
+                                        </p>
+
+                                        <h6><i class="ph ph-database me-2 text-info"></i>Dataset Overview</h6>
+                                        <ul class="list-unstyled text-muted">
+                                            <li>• <strong>Total data:</strong> {{ dataset_info.total_rows }} ulasan Tokopedia</li>
+                                            <li>• <strong>Sumber:</strong> Data Scrapping Tahun 2024</li>
+                                            <li>• <strong>Labeling:</strong> Auto-labeling lexicon-based</li>
+                                            <li>• <strong>Binary data:</strong> {{ binary_data_info.data_after_filtering }} ulasan (Positif vs Negatif)</li>
+                                            <li>• <strong>Split ratio:</strong> {{ "%.0f"|format((splitting_info.train_size / splitting_info.total_data) * 100) }}% training, {{ "%.0f"|format((splitting_info.test_size_actual / splitting_info.total_data) * 100) }}% testing</li>
+                                        </ul>
+
+                                        <h6><i class="ph ph-gear me-2 text-warning"></i>Methodology</h6>
+                                        <ul class="list-unstyled text-muted">
+                                            <li>• <strong>Preprocessing:</strong> Sastrawi (Stemming & Stopword Removal)</li>
+                                            <li>• <strong>Feature Extraction:</strong> TF-IDF ({{ "{:,}".format(feature_extraction_info.results.num_features) }} features, ngram {{ feature_extraction_info.vectorizer_params.ngram_range[0] }}-{{ feature_extraction_info.vectorizer_params.ngram_range[1] }})</li>
+                                            <li>• <strong>Models:</strong> Linear SVM vs Multinomial Naive Bayes</li>
+                                            <li>• <strong>Evaluation:</strong> Accuracy, Precision, Recall, F1-Score</li>
+                                        </ul>
+
+                                        <h6><i class="ph ph-clock me-2 text-secondary"></i>Performance Timing</h6>
+                                        <ul class="list-unstyled text-muted">
+                                            <li>• <strong>SVM Training:</strong> {{ "%.4f"|format(svm_results.timing.training_time) }} detik</li>
+                                            <li>• <strong>NB Training:</strong> {{ "%.4f"|format(nb_results.timing.training_time) }} detik</li>
+                                            <li>• <strong>Speed Winner:</strong> {{ final_comparison.winners.speed }} ({{ "%.1f"|format(svm_results.timing.training_time / nb_results.timing.training_time) }}x lebih cepat)</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="col-lg-6">
+                                        <h6><i class="ph ph-trophy me-2 text-success"></i>Key Findings</h6>
+                                        <div class="alert alert-success">
+                                            <strong>🏆 Model Terbaik: {{ final_comparison.recommendation.best_model }}</strong><br>
+                                            <small>Accuracy: {{ "%.2f"|format(final_comparison.performance_summary.svm.test_accuracy * 100) }}% | F1-Score: {{ "%.2f"|format(final_comparison.performance_summary.svm.test_f1 * 100) }}%</small>
+                                        </div>
+
+                                        <h6><i class="ph ph-chart-line me-2 text-primary"></i>Performance Winners</h6>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <div class="card border-success">
+                                                    <div class="card-body text-center p-3">
+                                                        <h6 class="text-success mb-1">{{ final_comparison.winners.accuracy }} Wins</h6>
+                                                        <small>Accuracy, Precision, Recall, F1-Score</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="card border-info">
+                                                    <div class="card-body text-center p-3">
+                                                        <h6 class="text-info mb-1">{{ final_comparison.winners.speed }} Wins</h6>
+                                                        <small>Training Speed ({{ "%.1f"|format(svm_results.timing.training_time / nb_results.timing.training_time) }}x lebih cepat)</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <h6><i class="ph ph-scales me-2 text-warning"></i>Data Balance Challenge</h6>
+                                        <div class="alert alert-warning">
+                                            <strong>Dataset Imbalanced:</strong><br>
+                                            <small>
+                                                Positif: {{ "%.1f"|format(binary_data_info.binary_percentages.Positif) }}% vs 
+                                                Negatif: {{ "%.1f"|format(binary_data_info.binary_percentages.Negatif) }}% 
+                                                (Balance Ratio: {{ "%.3f"|format(binary_data_info.balance_ratio) }})
+                                            </small>
+                                        </div>
+
+                                        <h6><i class="ph ph-lightbulb me-2 text-warning"></i>Rekomendasi & Future Work</h6>
+                                        <div class="alert alert-light border">
+                                            <ul class="mb-0 small">
+                                                <li><strong>Implementasi:</strong> Gunakan {{ final_comparison.recommendation.best_model }} untuk akurasi optimal ({{ "%.2f"|format(final_comparison.performance_summary.svm.test_accuracy * 100) }}%)</li>
+                                                <li><strong>Data Collection:</strong> Collect more negative samples untuk balance dataset</li>
+                                                <li><strong>Optimization:</strong> Hyperparameter tuning untuk performa lebih baik</li>
+                                                <li><strong>Advanced:</strong> Eksplorasi ensemble methods atau deep learning</li>
+                                                <li><strong>Real-time:</strong> Pertimbangkan {{ final_comparison.winners.speed }} untuk speed-critical applications</li>
+                                            </ul>
+                                        </div>
+
+                                        <h6><i class="ph ph-check-circle me-2 text-success"></i>Research Contribution</h6>
+                                        <p class="text-muted small">
+                                            Penelitian ini berhasil membuktikan bahwa <strong>{{ final_comparison.recommendation.best_model }} dengan {{ svm_results.model_params.kernel }} kernel</strong> 
+                                            memberikan performa terbaik untuk analisis sentimen ulasan e-commerce dalam Bahasa Indonesia, 
+                                            dengan akurasi {{ "%.2f"|format(final_comparison.performance_summary.svm.test_accuracy * 100) }}% menggunakan {{ "{:,}".format(feature_extraction_info.results.num_features) }} TF-IDF features dan preprocessing Sastrawi.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.sentiment-positive {
+    background: linear-gradient(135deg, #2E8B57, #43A047);
+}
+
+.sentiment-negative {
+    background: linear-gradient(135deg, #DC143C, #D32F2F);
+}
+
+.sentiment-neutral {
+    background: linear-gradient(135deg, #FFD700, #FFA000);
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+    background: linear-gradient(135deg, #2E8B57, #43A047);
+    color: white;
+    border-radius: 10px;
+}
+
+.nav-tabs .nav-link:hover {
+    border: none;
+    color: #2E8B57;
+}
+
+.badge {
+    font-size: 0.9rem;
+    padding: 0.5em 0.8em;
+    border-radius: 12px;
+}
+
+.alert {
+    border-radius: 12px;
+    border: none;
+}
+
+.list-group-item {
+    border-radius: 10px;
+    margin-bottom: 5px;
+    border: 1px solid #e9ecef;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    border: none;
+}
+
+.table td {
+    border: none;
+    border-bottom: 1px solid #e9ecef;
+}
+</style>
+
+<!-- Include Plotly for charts -->
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<script>
+// Initialize charts when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    createSentimentDistributionChart();
+    createDataSplitChart();
+    createModelComparisonChart();
+    createConfusionMatrixCharts();
+    createTopFeaturesChart();
+});
+
+// Sentiment Distribution Pie Chart (DATA AKTUAL)
+function createSentimentDistributionChart() {
+    const data = [{
+        values: [{{ lexicon_data.sentiment_distribution.Positif }}, {{ lexicon_data.sentiment_distribution.Negatif }}, {{ lexicon_data.sentiment_distribution.Netral }}],
+        labels: ['Positif', 'Negatif', 'Netral'],
+        type: 'pie',
+        marker: {
+            colors: ['#2E8B57', '#DC143C', '#FFD700']
+        },
+        textinfo: 'label+percent+value',
+        textposition: 'inside',
+        hovertemplate: '<b>%{label}</b><br>Jumlah: %{value}<br>Persentase: %{percent}<extra></extra>'
+    }];
+
+    const layout = {
+        title: 'Distribusi Sentimen Ulasan (Auto-labeling)',
+        showlegend: true,
+        margin: {t: 40, b: 20, l: 20, r: 20},
+        font: {size: 12}
+    };
+
+    Plotly.newPlot('sentimentDistributionChart', data, layout, {responsive: true});
+}
+
+// Data Split Chart (DATA AKTUAL) - DIPERBAIKI
+function createDataSplitChart() {
+    const data = [{
+        values: [{{ splitting_info.train_size }}, {{ splitting_info.test_size_actual }}],
+        labels: ['Training ({{ "%.0f"|format((splitting_info.train_size / splitting_info.total_data) * 100) }}%)', 'Testing ({{ "%.0f"|format((splitting_info.test_size_actual / splitting_info.total_data) * 100) }}%)'],
+        type: 'pie',
+        hole: .4,
+        marker: {
+            colors: ['#0d6efd', '#17a2b8']
+        },
+        textinfo: 'label+percent+value',
+        textposition: 'inside'
+    }];
+
+    const layout = {
+        title: 'Data Splitting (Binary Classification)',
+        showlegend: false,
+        margin: {t: 40, b: 20, l: 20, r: 20},
+        font: {size: 12}
+    };
+
+    Plotly.newPlot('dataSplitChart', data, layout, {responsive: true});
+}
+
+// Model Comparison Bar Chart (DATA AKTUAL)
+function createModelComparisonChart() {
+    const data = [
+        {
+            x: ['Accuracy', 'Precision', 'Recall', 'F1-Score'],
+            y: [{{ svm_results.testing_metrics.accuracy }}, {{ svm_results.testing_metrics.precision }}, {{ svm_results.testing_metrics.recall }}, {{ svm_results.testing_metrics.f1_score }}],
+            name: 'SVM',
+            type: 'bar',
+            marker: {color: '#1f77b4'},
+            text: ['{{ "%.4f"|format(svm_results.testing_metrics.accuracy) }}', '{{ "%.4f"|format(svm_results.testing_metrics.precision) }}', '{{ "%.4f"|format(svm_results.testing_metrics.recall) }}', '{{ "%.4f"|format(svm_results.testing_metrics.f1_score) }}'],
+            textposition: 'outside'
+        },
+        {
+            x: ['Accuracy', 'Precision', 'Recall', 'F1-Score'],
+            y: [{{ nb_results.testing_metrics.accuracy }}, {{ nb_results.testing_metrics.precision }}, {{ nb_results.testing_metrics.recall }}, {{ nb_results.testing_metrics.f1_score }}],
+            name: 'Naive Bayes',
+            type: 'bar',
+            marker: {color: '#ff7f0e'},
+            text: ['{{ "%.4f"|format(nb_results.testing_metrics.accuracy) }}', '{{ "%.4f"|format(nb_results.testing_metrics.precision) }}', '{{ "%.4f"|format(nb_results.testing_metrics.recall) }}', '{{ "%.4f"|format(nb_results.testing_metrics.f1_score) }}'],
+            textposition: 'outside'
+        }
+    ];
+
+    const layout = {
+        title: 'Perbandingan Metrik Evaluasi: SVM vs Naive Bayes',
+        barmode: 'group',
+        xaxis: {title: 'Metrik Evaluasi'},
+        yaxis: {title: 'Score', range: [0, 1.1]},
+        margin: {t: 60, b: 50, l: 50, r: 20},
+        font: {size: 12}
+    };
+
+    Plotly.newPlot('modelComparisonChart', data, layout, {responsive: true});
+}
+
+// Confusion Matrix Charts (DATA AKTUAL)
+function createConfusionMatrixCharts() {
+    // SVM Confusion Matrix (DATA AKTUAL)
+    const svmMatrix = {{ svm_results.confusion_matrix }};
+    
+    const svmData = [{
+        z: svmMatrix,
+        type: 'heatmap',
+        colorscale: 'Blues',
+        showscale: false,
+        text: svmMatrix.map(row => row.map(val => val.toString())),
+        texttemplate: "%{text}",
+        textfont: {"size": 24, "color": "black", "family": "Arial Black"},
+        hoverongaps: false
+    }];
+
+    const svmLayout = {
+        title: 'Confusion Matrix - SVM',
+        xaxis: {title: 'Prediksi', tickvals: [0, 1], ticktext: ['Negatif', 'Positif']},
+        yaxis: {title: 'Aktual', tickvals: [0, 1], ticktext: ['Negatif', 'Positif']},
+        margin: {t: 60, b: 50, l: 50, r: 20},
+        width: 400,
+        height: 350,
+        annotations: []
+    };
+
+    // Add manual annotations untuk memastikan angka terlihat
+    for (let i = 0; i < svmMatrix.length; i++) {
+        for (let j = 0; j < svmMatrix[i].length; j++) {
+            svmLayout.annotations.push({
+                x: j,
+                y: i,
+                text: svmMatrix[i][j].toString(),
+                showarrow: false,
+                font: {
+                    color: svmMatrix[i][j] > (Math.max(...svmMatrix.flat()) / 2) ? "white" : "black",
+                    size: 24,
+                    family: "Arial Black"
+                }
+            });
+        }
+    }
+
+    Plotly.newPlot('confusionMatrixSVM', svmData, svmLayout, {responsive: true});
+
+    // Naive Bayes Confusion Matrix (DATA AKTUAL)
+    const nbMatrix = {{ nb_results.confusion_matrix }};
+    
+    const nbData = [{
+        z: nbMatrix,
+        type: 'heatmap',
+        colorscale: 'Reds',
+        showscale: false,
+        text: nbMatrix.map(row => row.map(val => val.toString())),
+        texttemplate: "%{text}",
+        textfont: {"size": 24, "color": "black", "family": "Arial Black"},
+        hoverongaps: false
+    }];
+
+    const nbLayout = {
+        title: 'Confusion Matrix - Naive Bayes',
+        xaxis: {title: 'Prediksi', tickvals: [0, 1], ticktext: ['Negatif', 'Positif']},
+        yaxis: {title: 'Aktual', tickvals: [0, 1], ticktext: ['Negatif', 'Positif']},
+        margin: {t: 60, b: 50, l: 50, r: 20},
+        width: 400,
+        height: 350,
+        annotations: []
+    };
+
+    // Add manual annotations untuk Naive Bayes
+    for (let i = 0; i < nbMatrix.length; i++) {
+        for (let j = 0; j < nbMatrix[i].length; j++) {
+            nbLayout.annotations.push({
+                x: j,
+                y: i,
+                text: nbMatrix[i][j].toString(),
+                showarrow: false,
+                font: {
+                    color: nbMatrix[i][j] > (Math.max(...nbMatrix.flat()) / 2) ? "white" : "black",
+                    size: 24,
+                    family: "Arial Black"
+                }
+            });
+        }
+    }
+
+    Plotly.newPlot('confusionMatrixNB', nbData, nbLayout, {responsive: true});
+}
+
+// Top Features Chart (DATA AKTUAL)
+function createTopFeaturesChart() {
+    const features = [
+        {% for feature in feature_extraction_info.top_features %}
+        '{{ feature.feature }}'{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    const scores = [
+        {% for feature in feature_extraction_info.top_features %}
+        {{ feature.score }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const data = [{
+        x: scores,
+        y: features,
+        type: 'bar',
+        orientation: 'h',
+        marker: {
+            color: scores,
+            colorscale: 'Viridis'
+        },
+        text: scores.map(score => score.toFixed(4)),
+        textposition: 'outside'
+    }];
+
+    const layout = {
+        title: 'Top {{ feature_extraction_info.top_features|length }} TF-IDF Features',
+        xaxis: {title: 'TF-IDF Score'},
+        yaxis: {title: 'Features', categoryorder: 'total ascending'},
+        margin: {t: 60, b: 50, l: 150, r: 50},
+        font: {size: 11}
+    };
+
+    Plotly.newPlot('topFeaturesChart', data, layout, {responsive: true});
+}
+
+// Refresh charts when tab is switched
+document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(function(triggerEl) {
+    triggerEl.addEventListener('shown.bs.tab', function(event) {
+        setTimeout(function() {
+            Plotly.Plots.resize(document.getElementById('sentimentDistributionChart'));
+            Plotly.Plots.resize(document.getElementById('dataSplitChart'));
+            Plotly.Plots.resize(document.getElementById('modelComparisonChart'));
+            Plotly.Plots.resize(document.getElementById('confusionMatrixSVM'));
+            Plotly.Plots.resize(document.getElementById('confusionMatrixNB'));
+            Plotly.Plots.resize(document.getElementById('topFeaturesChart'));
+        }, 100);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,409 @@
+{% extends "layouts/main_layout.html" %}
+
+{% block title %}Tentang - Analisis Sentimen E-commerce{% endblock %}
+
+{% block content %}
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <!-- Hero Section -->
+        <div class="card border-0 shadow-sm mb-5">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="ph-fill ph-chat-circle-text text-primary" style="font-size: 4rem;"></i>
+                </div>
+                <h1 class="display-5 fw-bold text-primary mb-3">Analisis Sentimen E-commerce</h1>
+                <p class="lead text-muted mb-4">
+                    ANALISIS SENTIMEN ULASAN PRODUK E-COMMERCE PADA TOKOPEDIA MENGGUNAKAN 
+                    ALGORITMA SUPPORT VECTOR MACHINE (SVM) DAN ALGORITMA NAIVE BAYES
+                </p>
+                <div class="d-flex justify-content-center align-items-center gap-4 text-muted flex-wrap">
+                    <span><i class="ph-fill ph-storefront me-2"></i>Platform Tokopedia</span>
+                    <span><i class="ph-fill ph-calendar me-2"></i>Data Scrapping 2024</span>
+                    <span><i class="ph-fill ph-brain me-2"></i>Machine Learning</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latar Belakang & Tujuan -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="ph-fill ph-book-open me-2"></i>Tentang Penelitian</h4>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="text-primary">Latar Belakang:</h6>
+                        <p class="mb-3">
+                            Penelitian ini mengembangkan sistem analisis sentimen untuk mengklasifikasikan ulasan produk 
+                            e-commerce secara otomatis. Dengan volume ulasan yang besar di Tokopedia, analisis manual 
+                            menjadi tidak efisien, sehingga diperlukan sistem otomatis berbasis Machine Learning untuk 
+                            memahami sentimen pelanggan terhadap produk yang dijual.
+                        </p>
+                        
+                        <h6 class="text-success">Tujuan Penelitian:</h6>
+                        <ul class="mb-3">
+                            <li>Membandingkan performa algoritma SVM dan Naive Bayes untuk analisis sentimen</li>
+                            <li>Mengembangkan model klasifikasi sentimen dengan akurasi tinggi</li>
+                            <li>Implementasi sistem prediksi sentimen real-time untuk ulasan baru</li>
+                            <li>Memberikan insights untuk decision making dalam strategi e-commerce</li>
+                        </ul>
+
+                        <h6 class="text-info">Metodologi:</h6>
+                        <p class="mb-0">
+                            Dataset terdiri dari <strong>571 ulasan produk</strong> dari Tokopedia yang dikumpulkan melalui 
+                            data scrapping tahun 2024. Pelabelan sentimen dilakukan menggunakan lexicon-based approach 
+                            dengan dictionary kata positif dan negatif dalam Bahasa Indonesia.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100 bg-light">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-4">🏆 Hasil Penelitian</h5>
+                        
+                        <div class="mb-3">
+                            <h3 class="text-primary">95.70%</h3>
+                            <small class="text-muted">Akurasi SVM (Terbaik)</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h3 class="text-warning">92.47%</h3>
+                            <small class="text-muted">Akurasi Naive Bayes</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h3 class="text-info">1,187</h3>
+                            <small class="text-muted">TF-IDF Features Used</small>
+                        </div>
+                        
+                        <div class="mb-0">
+                            <h3 class="text-success">571</h3>
+                            <small class="text-muted">Total Dataset</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Algoritma yang Digunakan -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="ph-fill ph-brain me-2"></i>Support Vector Machine (SVM)</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">
+                            <strong>SVM</strong> adalah algoritma yang mencari hyperplane optimal untuk memisahkan 
+                            kelas dalam ruang fitur berdimensi tinggi. Terbukti sangat efektif untuk klasifikasi teks 
+                            dengan performa terbaik dalam penelitian ini.
+                        </p>
+                        <h6 class="text-primary">Hasil Performance:</h6>
+                        <ul class="mb-3">
+                            <li><strong>Accuracy:</strong> 95.70%</li>
+                            <li><strong>Precision:</strong> 95.89%</li>
+                            <li><strong>Recall:</strong> 95.70%</li>
+                            <li><strong>F1-Score:</strong> 94.89%</li>
+                            <li><strong>Training Time:</strong> 0.0419 detik</li>
+                        </ul>
+                        <div class="bg-light p-3 rounded">
+                            <strong>Config:</strong> Linear kernel, C=1.0, Random State=42, Probability=True
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="ph-fill ph-chart-pie me-2"></i>Multinomial Naive Bayes</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">
+                            <strong>Naive Bayes</strong> menggunakan Bayes theorem dengan asumsi independensi 
+                            antar fitur. Memiliki kecepatan training yang sangat tinggi namun akurasi 
+                            sedikit lebih rendah dibanding SVM.
+                        </p>
+                        <h6 class="text-warning">Hasil Performance:</h6>
+                        <ul class="mb-3">
+                            <li><strong>Accuracy:</strong> 92.47%</li>
+                            <li><strong>Precision:</strong> 85.51%</li>
+                            <li><strong>Recall:</strong> 92.47%</li>
+                            <li><strong>F1-Score:</strong> 88.86%</li>
+                            <li><strong>Training Time:</strong> 0.0206 detik (2x lebih cepat)</li>
+                        </ul>
+                        <div class="bg-light p-3 rounded">
+                            <strong>Config:</strong> Multinomial, Alpha=1.0 (Laplace smoothing), Fit Prior=True
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset Overview -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="ph-fill ph-database me-2"></i>Dataset Overview</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="text-success">Distribusi Sentimen (Auto-labeling):</h6>
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <div class="bg-success bg-opacity-10 rounded p-2">
+                                    <h5 class="text-success mb-1">427</h5>
+                                    <small>Positif (74.78%)</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="bg-danger bg-opacity-10 rounded p-2">
+                                    <h5 class="text-danger mb-1">37</h5>
+                                    <small>Negatif (6.48%)</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="bg-warning bg-opacity-10 rounded p-2">
+                                    <h5 class="text-warning mb-1">107</h5>
+                                    <small>Netral (18.74%)</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h6 class="text-info">Binary Classification:</h6>
+                        <ul class="mb-0">
+                            <li><strong>Total untuk training:</strong> 461 ulasan (tanpa netral)</li>
+                            <li><strong>Training data:</strong> 370 ulasan (80%)</li>
+                            <li><strong>Testing data:</strong> 93 ulasan (20%)</li>
+                            <li><strong>Balance ratio:</strong> 0.087 (imbalanced dataset)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="ph-fill ph-text-aa me-2"></i>TF-IDF Feature Extraction</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">
+                            <strong>TF-IDF</strong> mengukur pentingnya kata dalam dokumen relatif terhadap 
+                            koleksi dokumen. Dari 5,000 max features yang diset, sistem menggunakan 
+                            <strong>1,187 features</strong> yang paling relevan.
+                        </p>
+                        
+                        <h6 class="text-secondary">Top Features:</h6>
+                        <div class="small mb-3">
+                            <span class="badge bg-light text-dark me-1">cocok</span>
+                            <span class="badge bg-light text-dark me-1">barang</span>
+                            <span class="badge bg-light text-dark me-1">bagus</span>
+                            <span class="badge bg-light text-dark me-1">sesuai</span>
+                            <span class="badge bg-light text-dark me-1">cepat</span>
+                            <span class="badge bg-light text-dark me-1">kirim</span>
+                        </div>
+                        
+                        <div class="bg-light p-3 rounded">
+                            <strong>Config:</strong> Max features=5,000, Min DF=2, Max DF=95%, N-gram=(1,2)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preprocessing & Metodologi -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header" style="background: linear-gradient(135deg, #6c757d, #495057);">
+                        <h5 class="mb-0 text-white"><i class="ph-fill ph-gear me-2"></i>Preprocessing Pipeline</h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="mb-3">
+                            <li><strong>Text Cleaning:</strong> Remove URL, mentions, numbers, punctuation</li>
+                            <li><strong>Stopword Removal:</strong> Menggunakan Sastrawi stopword remover</li>
+                            <li><strong>Stemming:</strong> Sastrawi stemmer untuk kata dasar Bahasa Indonesia</li>
+                            <li><strong>Auto-labeling:</strong> Lexicon-based sentiment labeling</li>
+                        </ol>
+                        
+                        <h6 class="text-primary">Statistik Preprocessing:</h6>
+                        <ul class="small mb-3">
+                            <li>Avg. panjang asli: <strong>63.4 karakter</strong></li>
+                            <li>Avg. setelah cleaning: <strong>60.9 karakter</strong></li>
+                            <li>Avg. setelah preprocessing: <strong>50.4 karakter</strong></li>
+                            <li>Reduction rate: <strong>20.5%</strong></li>
+                        </ul>
+                        
+                        <div class="bg-light p-3 rounded">
+                            <strong>Library:</strong> Sastrawi untuk NLP Bahasa Indonesia
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header" style="background: linear-gradient(135deg, #2E8B57, #43A047);">
+                        <h5 class="mb-0 text-white"><i class="ph-fill ph-code me-2"></i>Teknologi Implementation</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <h6 class="text-success">Core ML:</h6>
+                                <ul class="list-unstyled small">
+                                    <li>• Scikit-learn 1.3.0</li>
+                                    <li>• Pandas 1.5.3</li>
+                                    <li>• NumPy 1.24.3</li>
+                                    <li>• Sastrawi 1.0.1</li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <h6 class="text-success">Web Interface:</h6>
+                                <ul class="list-unstyled small">
+                                    <li>• Flask 2.3.3</li>
+                                    <li>• Bootstrap 5</li>
+                                    <li>• Plotly 5.15.0</li>
+                                    <li>• MySQL Database</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <hr>
+                        <h6 class="text-success">Model Storage:</h6>
+                        <ul class="list-unstyled small mb-0">
+                            <li>• Pickle serialization untuk models</li>
+                            <li>• JSON untuk results & configurations</li>
+                            <li>• CSV untuk datasets</li>
+                            <li>• HTML untuk visualizations</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hasil & Kesimpulan -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(45deg, #2E8B57, #FF6B35);">
+                        <h5 class="mb-0 text-white"><i class="ph-fill ph-trophy me-2"></i>Kesimpulan & Kontribusi Penelitian</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <h6 class="text-success">Key Findings:</h6>
+                                <ul class="mb-3">
+                                    <li><strong>SVM mengungguli Naive Bayes</strong> di 4 dari 5 metrik evaluasi</li>
+                                    <li><strong>SVM Linear Kernel</strong> memberikan akurasi tertinggi (95.70%)</li>
+                                    <li><strong>Naive Bayes lebih cepat</strong> dalam training (2x lebih cepat)</li>
+                                    <li><strong>Dataset imbalanced</strong> dengan dominan sentimen positif</li>
+                                    <li><strong>TF-IDF features</strong> sangat efektif untuk klasifikasi sentimen</li>
+                                </ul>
+                                
+                                <h6 class="text-primary">Rekomendasi:</h6>
+                                <ul class="mb-0">
+                                    <li>Gunakan <strong>SVM</strong> untuk akurasi optimal</li>
+                                    <li>Gunakan <strong>Naive Bayes</strong> untuk aplikasi real-time</li>
+                                    <li>Collect more negative samples untuk balance dataset</li>
+                                    <li>Eksplorasi ensemble methods untuk performa lebih baik</li>
+                                </ul>
+                            </div>
+                            <div class="col-lg-6">
+                                <h6 class="text-info">Kontribusi Penelitian:</h6>
+                                <p class="small mb-3">
+                                    <strong>Akademik:</strong> Memberikan perbandingan empiris SVM vs Naive Bayes untuk 
+                                    analisis sentimen Bahasa Indonesia dalam domain e-commerce dengan preprocessing 
+                                    menggunakan Sastrawi.
+                                </p>
+                                
+                                <p class="small mb-3">
+                                    <strong>Praktis:</strong> Menghasilkan sistem klasifikasi sentimen yang dapat 
+                                    diimplementasikan untuk membantu decision making dalam e-commerce, customer service, 
+                                    dan product development.
+                                </p>
+                                
+                                <p class="small mb-0">
+                                    <strong>Teknologi:</strong> Menyediakan pipeline lengkap dari data collection, 
+                                    preprocessing, feature extraction, hingga model deployment yang dapat diadaptasi 
+                                    untuk domain e-commerce lainnya.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="row gy-4">
+            <div class="col-lg-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body text-center py-4">
+                        <h5 class="text-primary mb-3">🎯 Sistem Analisis Sentimen E-commerce Tokopedia</h5>
+                        <p class="text-muted mb-3">
+                            Penelitian ini berhasil mengembangkan sistem analisis sentimen yang dapat mengklasifikasikan 
+                            ulasan produk e-commerce dengan akurasi tinggi (95.70%) menggunakan algoritma SVM dan 
+                            feature extraction TF-IDF dengan preprocessing Sastrawi.
+                        </p>
+                        <div class="d-flex justify-content-center gap-4 text-muted flex-wrap">
+                            <span><i class="ph-fill ph-database me-2"></i>571 Dataset Real</span>
+                            <span><i class="ph-fill ph-brain me-2"></i>SVM Winner (95.70%)</span>
+                            <span><i class="ph-fill ph-chart-line me-2"></i>1,187 TF-IDF Features</span>
+                            <span><i class="ph-fill ph-storefront me-2"></i>Tokopedia E-commerce</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: none;
+    border-radius: 15px;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+    border: none;
+    font-weight: 600;
+}
+
+.card-body {
+    border-radius: 0 0 15px 15px;
+}
+
+.text-primary {
+    color: #2E8B57 !important;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .display-5 {
+        font-size: 2rem;
+    }
+    
+    .lead {
+        font-size: 1rem;
+    }
+    
+    .d-flex.gap-4 {
+        flex-direction: column;
+        gap: 1rem !important;
+        align-items: center !important;
+    }
+}
+</style>
+
+{% endblock %}

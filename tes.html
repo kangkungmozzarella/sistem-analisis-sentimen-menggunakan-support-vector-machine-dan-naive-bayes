@@ -1,0 +1,106 @@
+<svg width="600" height="800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .start-end { fill: #e1f5fe; stroke: #01579b; stroke-width: 2; }
+      .process { fill: #f3e5f5; stroke: #4a148c; stroke-width: 2; }
+      .decision { fill: #fff3e0; stroke: #e65100; stroke-width: 2; }
+      .data { fill: #e8f5e8; stroke: #1b5e20; stroke-width: 2; }
+      .text { font-family: Arial, sans-serif; font-size: 11px; text-anchor: middle; }
+      .formula { font-family: Arial, sans-serif; font-size: 10px; text-anchor: middle; font-style: italic; }
+      .arrow { stroke: #333; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#333" />
+    </marker>
+  </defs>
+
+  <!-- Start -->
+  <ellipse cx="300" cy="30" rx="60" ry="20" class="start-end"/>
+  <text x="300" y="35" class="text" fill="#01579b"><tspan font-weight="bold">MULAI</tspan></text>
+
+  <!-- Dataset Input -->
+  <path d="M 200 70 L 400 70 L 390 100 L 210 100 Z" class="data"/>
+  <text x="300" y="85" class="text" fill="#1b5e20"><tspan font-weight="bold">Dataset Penyakit Jantung</tspan></text>
+  <text x="300" y="96" class="text" fill="#1b5e20">(403 observasi, 10 fitur)</text>
+
+  <!-- Data Preprocessing -->
+  <rect x="220" y="120" width="160" height="30" class="process"/>
+  <text x="300" y="140" class="text" fill="#4a148c"><tspan font-weight="bold">Data Preprocessing</tspan></text>
+
+  <!-- Feature Engineering -->
+  <rect x="210" y="170" width="180" height="30" class="process"/>
+  <text x="300" y="190" class="text" fill="#4a148c"><tspan font-weight="bold">Feature Encoding & Scaling</tspan></text>
+
+  <!-- Data Split -->
+  <rect x="220" y="220" width="160" height="30" class="process"/>
+  <text x="300" y="240" class="text" fill="#4a148c"><tspan font-weight="bold">Data Split (80:20)</tspan></text>
+
+  <!-- Hyperparameter Tuning -->
+  <rect x="210" y="270" width="180" height="30" class="process"/>
+  <text x="300" y="290" class="text" fill="#4a148c"><tspan font-weight="bold">Hyperparameter Tuning (K)</tspan></text>
+
+  <!-- Training Data -->
+  <path d="M 180 330 L 280 330 L 270 350 L 190 350 Z" class="data"/>
+  <text x="225" y="345" class="text" fill="#1b5e20"><tspan font-weight="bold">Training Data</tspan></text>
+
+  <!-- Testing Data -->
+  <path d="M 320 330 L 420 330 L 410 350 Z 330 350 Z" class="data"/>
+  <text x="375" y="345" class="text" fill="#1b5e20"><tspan font-weight="bold">Testing Data</tspan></text>
+
+  <!-- LMKNN Algorithm -->
+  <rect x="200" y="380" width="200" height="60" class="decision"/>
+  <text x="300" y="395" class="text" fill="#e65100"><tspan font-weight="bold">Local Mean K-NN Algorithm</tspan></text>
+  <text x="300" y="410" class="formula" fill="#e65100">1. Hitung jarak Euclidean</text>
+  <text x="300" y="422" class="formula" fill="#e65100">2. Temukan K tetangga terdekat</text>
+  <text x="300" y="434" class="formula" fill="#e65100">3. Hitung local mean per kelas</text>
+
+  <!-- Local Mean Calculation -->
+  <rect x="180" y="460" width="240" height="50" class="process"/>
+  <text x="300" y="475" class="text" fill="#4a148c"><tspan font-weight="bold">Local Mean Calculation</tspan></text>
+  <text x="300" y="488" class="formula" fill="#4a148c">m'ᵢ,ⱼ = (1/k) Σ xᵢ,ⱼ</text>
+  <text x="300" y="500" class="formula" fill="#4a148c">untuk setiap kelas j</text>
+
+  <!-- Classification Decision -->
+  <rect x="190" y="530" width="220" height="50" class="decision"/>
+  <text x="300" y="545" class="text" fill="#e65100"><tspan font-weight="bold">Klasifikasi Berdasarkan</tspan></text>
+  <text x="300" y="558" class="text" fill="#e65100"><tspan font-weight="bold">Jarak Minimum ke Local Mean</tspan></text>
+  <text x="300" y="570" class="formula" fill="#e65100">wₓ = arg min d(x, m'ᵢ,ⱼ)</text>
+
+  <!-- Model Evaluation -->
+  <rect x="200" y="600" width="200" height="50" class="process"/>
+  <text x="300" y="615" class="text" fill="#4a148c"><tspan font-weight="bold">Evaluasi Model</tspan></text>
+  <text x="300" y="628" class="text" fill="#4a148c">Accuracy, Precision, Recall, F1-Score</text>
+  <text x="300" y="640" class="text" fill="#4a148c">Feature Importance Analysis</text>
+
+  <!-- Results -->
+  <path d="M 180 670 L 420 670 L 410 700 L 190 700 Z" class="data"/>
+  <text x="300" y="685" class="text" fill="#1b5e20"><tspan font-weight="bold">Hasil Klasifikasi Penyakit Jantung</tspan></text>
+  <text x="300" y="696" class="text" fill="#1b5e20">dengan Confidence Score</text>
+
+  <!-- End -->
+  <ellipse cx="300" cy="730" rx="60" ry="20" class="start-end"/>
+  <text x="300" y="735" class="text" fill="#01579b"><tspan font-weight="bold">SELESAI</tspan></text>
+
+  <!-- Arrows -->
+  <line x1="300" y1="50" x2="300" y2="70" class="arrow"/>
+  <line x1="300" y1="100" x2="300" y2="120" class="arrow"/>
+  <line x1="300" y1="150" x2="300" y2="170" class="arrow"/>
+  <line x1="300" y1="200" x2="300" y2="220" class="arrow"/>
+  <line x1="300" y1="250" x2="300" y2="270" class="arrow"/>
+  <line x1="300" y1="300" x2="300" y2="320" class="arrow"/>
+  
+  <!-- Split to training and testing -->
+  <line x1="280" y1="320" x2="225" y2="330" class="arrow"/>
+  <line x1="320" y1="320" x2="375" y2="330" class="arrow"/>
+  
+  <!-- From data to algorithm -->
+  <line x1="225" y1="350" x2="250" y2="380" class="arrow"/>
+  <line x1="375" y1="350" x2="350" y2="380" class="arrow"/>
+  
+  <line x1="300" y1="440" x2="300" y2="460" class="arrow"/>
+  <line x1="300" y1="510" x2="300" y2="530" class="arrow"/>
+  <line x1="300" y1="580" x2="300" y2="600" class="arrow"/>
+  <line x1="300" y1="650" x2="300" y2="670" class="arrow"/>
+  <line x1="300" y1="700" x2="300" y2="710" class="arrow"/>
+
+</svg>

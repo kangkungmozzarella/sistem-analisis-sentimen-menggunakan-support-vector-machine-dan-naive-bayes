@@ -1,0 +1,17 @@
+{
+  "libraries": [
+    "pandas",
+    "numpy",
+    "scikit-learn",
+    "sastrawi",
+    "plotly"
+  ],
+  "folders_created": [
+    "flask_components",
+    "models",
+    "data",
+    "visualizations",
+    "results"
+  ],
+  "timestamp": "2025-08-13T17:37:40.711100"
+}

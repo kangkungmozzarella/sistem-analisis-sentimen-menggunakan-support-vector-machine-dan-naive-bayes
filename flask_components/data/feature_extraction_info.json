@@ -1,0 +1,105 @@
+{
+  "vectorizer_params": {
+    "max_features": 5000,
+    "min_df": 2,
+    "max_df": 0.95,
+    "ngram_range": [
+      1,
+      2
+    ]
+  },
+  "results": {
+    "num_features": 1187,
+    "train_shape": [
+      370,
+      1187
+    ],
+    "test_shape": [
+      93,
+      1187
+    ],
+    "vocab_size": 1187
+  },
+  "top_features": [
+    {
+      "feature": "cocok",
+      "score": 0.05680915087898376
+    },
+    {
+      "feature": "barang",
+      "score": 0.04149349920887674
+    },
+    {
+      "feature": "bagus",
+      "score": 0.03944694867010299
+    },
+    {
+      "feature": "sesuai",
+      "score": 0.034306461110119806
+    },
+    {
+      "feature": "cepat",
+      "score": 0.03385468577473802
+    },
+    {
+      "feature": "kulit",
+      "score": 0.033359150311203956
+    },
+    {
+      "feature": "moga",
+      "score": 0.031194461109530006
+    },
+    {
+      "feature": "kirim",
+      "score": 0.029953945803945937
+    },
+    {
+      "feature": "moga cocok",
+      "score": 0.02308856297983173
+    },
+    {
+      "feature": "nya",
+      "score": 0.020768708520145063
+    },
+    {
+      "feature": "baik",
+      "score": 0.020713748732356645
+    },
+    {
+      "feature": "banget",
+      "score": 0.02065034629609697
+    },
+    {
+      "feature": "kirim cepat",
+      "score": 0.02037469741656807
+    },
+    {
+      "feature": "aman",
+      "score": 0.020267290561650535
+    },
+    {
+      "feature": "terima",
+      "score": 0.019091818766322884
+    },
+    {
+      "feature": "packing",
+      "score": 0.018192695610257364
+    },
+    {
+      "feature": "produk",
+      "score": 0.01745144455569901
+    },
+    {
+      "feature": "barang sesuai",
+      "score": 0.015452232936698267
+    },
+    {
+      "feature": "mantap",
+      "score": 0.015260425518565449
+    },
+    {
+      "feature": "cocok kulit",
+      "score": 0.014773925836468211
+    }
+  ]
+}

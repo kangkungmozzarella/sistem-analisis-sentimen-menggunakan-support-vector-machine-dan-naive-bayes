@@ -1,0 +1,5 @@
+Metrik,SVM,Naive Bayes,Selisih (SVM - NB),Model Terbaik
+Accuracy,0.9570,0.9247,0.0323,SVM
+Precision,0.9589,0.8551,0.1038,SVM
+Recall,0.9570,0.9247,0.0323,SVM
+F1-Score,0.9489,0.8886,0.0603,SVM

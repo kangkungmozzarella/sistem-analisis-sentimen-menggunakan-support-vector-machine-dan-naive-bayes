@@ -1,0 +1,8 @@
+Flask
+pymysql
+numpy
+pandas
+scikit-learn
+Sastrawi
+matplotlib
+plotly

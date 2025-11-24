@@ -1,0 +1,40 @@
+{
+  "models": {
+    "svm_model.pkl": "Trained SVM model for sentiment classification",
+    "naive_bayes_model.pkl": "Trained Naive Bayes model for sentiment classification",
+    "tfidf_vectorizer.pkl": "Fitted TF-IDF vectorizer for feature extraction",
+    "preprocessing_components.pkl": "Text preprocessing functions and components",
+    "prediction_functions.pkl": "Prediction and display functions",
+    "complete_pipeline.pkl": "Complete pipeline with all models and components"
+  },
+  "data": {
+    "original_dataset.csv": "Original scraped dataset",
+    "labeled_dataset.csv": "Dataset with sentiment labels",
+    "preprocessed_dataset.csv": "Dataset after text preprocessing",
+    "binary_dataset.csv": "Final dataset for binary classification",
+    "train_test_split.npz": "Training and testing data splits",
+    "X_train_tfidf.npz": "TF-IDF transformed training data",
+    "X_test_tfidf.npz": "TF-IDF transformed testing data"
+  },
+  "results": {
+    "svm_results.json": "SVM model evaluation results and metrics",
+    "naive_bayes_results.json": "Naive Bayes model evaluation results and metrics",
+    "svm_predictions.npz": "SVM model predictions on train/test sets",
+    "nb_predictions.npz": "Naive Bayes model predictions on train/test sets",
+    "final_comparison.json": "Complete comparison between both models",
+    "metrics_comparison.csv": "Detailed metrics comparison table",
+    "test_predictions.json": "Sample predictions on test reviews"
+  },
+  "visualizations": {
+    "sentiment_distribution_pie.html": "Pie chart of sentiment distribution",
+    "confusion_matrix_svm.html": "SVM confusion matrix heatmap",
+    "confusion_matrix_nb.html": "Naive Bayes confusion matrix heatmap",
+    "metrics_comparison_bar.html": "Bar chart comparing model metrics",
+    "top_features_tfidf.html": "Top TF-IDF features visualization"
+  },
+  "config": {
+    "flask_config.json": "Configuration file with all paths for Flask app",
+    "requirements.txt": "Python dependencies for Flask application",
+    "final_research_report.json": "Complete research report and findings"
+  }
+}

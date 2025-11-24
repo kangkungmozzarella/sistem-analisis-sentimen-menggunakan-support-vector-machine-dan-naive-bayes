@@ -1,0 +1,25 @@
+{
+  "model_paths": {
+    "svm_model": "flask_components/models/svm_model.pkl",
+    "nb_model": "flask_components/models/naive_bayes_model.pkl",
+    "tfidf_vectorizer": "flask_components/models/tfidf_vectorizer.pkl",
+    "preprocessing_components": "flask_components/models/preprocessing_components.pkl",
+    "complete_pipeline": "flask_components/models/complete_pipeline.pkl"
+  },
+  "data_paths": {
+    "original_dataset": "flask_components/data/original_dataset.csv",
+    "preprocessed_dataset": "flask_components/data/preprocessed_dataset.csv",
+    "binary_dataset": "flask_components/data/binary_dataset.csv"
+  },
+  "results_paths": {
+    "svm_results": "flask_components/results/svm_results.json",
+    "nb_results": "flask_components/results/naive_bayes_results.json",
+    "final_comparison": "flask_components/results/final_comparison.json"
+  },
+  "visualization_paths": {
+    "sentiment_distribution": "flask_components/visualizations/sentiment_distribution_pie.html",
+    "confusion_matrix_svm": "flask_components/visualizations/confusion_matrix_svm.html",
+    "confusion_matrix_nb": "flask_components/visualizations/confusion_matrix_nb.html",
+    "metrics_comparison": "flask_components/visualizations/metrics_comparison_bar.html"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "data_before_filtering": 568,
+  "data_after_filtering": 463,
+  "neutral_data_removed": 105,
+  "binary_distribution": {
+    "Positif": 426,
+    "Negatif": 37
+  },
+  "binary_percentages": {
+    "Positif": 92.0086393088553,
+    "Negatif": 7.991360691144708
+  },
+  "balance_ratio": 0.08685446009389672,
+  "is_balanced": false
+}

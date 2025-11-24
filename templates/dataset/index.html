@@ -1,0 +1,422 @@
+{% extends "layouts/main_layout.html" %}
+
+{% block title %}{{ title }} - Analisis Sentimen E-commerce{% endblock %}
+
+{% block content %}
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <!-- Page Title -->
+        <div class="card mb-8">
+            <div class="card-body">
+                <h3 class="mb-0">
+                    <i class="ph ph-database me-2"></i>Dataset Ulasan E-commerce
+                </h3>
+                <p class="text-gray-600">Kelola data ulasan produk Tokopedia untuk analisis sentimen SVM & Naive Bayes</p>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card sentiment-positive">
+                    <div class="card-body text-center text-white">
+                        <i class="ph ph-smiley" style="font-size: 2rem;"></i>
+                        <h4 class="mt-2 mb-1">{{ stats.positif or 0 }}</h4>
+                        <small>Ulasan Positif</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card sentiment-negative">
+                    <div class="card-body text-center text-white">
+                        <i class="ph ph-smiley-sad" style="font-size: 2rem;"></i>
+                        <h4 class="mt-2 mb-1">{{ stats.negatif or 0 }}</h4>
+                        <small>Ulasan Negatif</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card sentiment-neutral">
+                    <div class="card-body text-center">
+                        <i class="ph ph-smiley-meh" style="font-size: 2rem; color: #8B4513;"></i>
+                        <h4 class="mt-2 mb-1" style="color: #8B4513;">{{ stats.netral or 0 }}</h4>
+                        <small style="color: #8B4513;">Ulasan Netral</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card bg-primary">
+                    <div class="card-body text-center text-white">
+                        <i class="ph ph-chart-bar" style="font-size: 2rem;"></i>
+                        <h4 class="mt-2 mb-1">{{ stats.total or 0 }}</h4>
+                        <small>Total Dataset</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <label for="searchInput" class="form-label">
+                    <i class="ph ph-magnifying-glass me-1"></i>Cari Ulasan:
+                </label>
+                <input type="text" id="searchInput" class="form-control" placeholder="Cari dalam ulasan..." onkeyup="searchTable()">
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDatasetModal">
+                    <i class="ph ph-upload me-2"></i>Upload Dataset CSV
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabel Dataset -->
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="datasetTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-center">ID</th>
+                                <th class="text-center">Ulasan</th>
+                                <th class="text-center">Tanggal</th>
+                                <th class="text-center">Username</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if datasets %}
+                                {% for dataset in datasets %}
+                                <tr>
+                                    <td class="text-center">{{ dataset.id_ulasan or dataset['id_ulasan'] }}</td>
+                                    <td class="text-center">
+                                        <div class="ulasan-text" title="{{ dataset.ulasan or dataset['ulasan'] }}">
+                                            {{ (dataset.ulasan or dataset['ulasan'])[:80] }}
+                                            {% if (dataset.ulasan or dataset['ulasan'])|length > 80 %}...{% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="text-center">{{ dataset.tanggal or dataset['tanggal'] }}</td>
+                                    <td class="text-center">{{ dataset.username or dataset['username'] }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5">
+                                        <div class="text-center">
+                                            <i class="ph ph-database" style="font-size: 4rem; opacity: 0.3;"></i>
+                                            <h5 class="text-muted mt-3">Tidak ada data ulasan</h5>
+                                            <p class="text-muted">Silakan upload dataset CSV untuk memulai analisis sentimen</p>
+                                            <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#uploadDatasetModal">
+                                                <i class="ph ph-upload me-2"></i>Upload Dataset
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if datasets and datasets|length > 0 %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center" id="pagination">
+                        <!-- Pagination akan di-generate oleh JavaScript -->
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                <!-- Info Total Data -->
+                {% if datasets %}
+                <div class="mt-3 d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="ph ph-info me-1"></i>Total: <span id="totalRecords">{{ datasets|length }}</span> ulasan | 
+                        Menampilkan <span id="showingStart">1</span>-<span id="showingEnd">10</span>
+                    </small>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-success">{{ stats.positif or 0 }} Positif</span>
+                        <span class="badge bg-danger">{{ stats.negatif or 0 }} Negatif</span>
+                        <span class="badge bg-warning text-dark">{{ stats.netral or 0 }} Netral</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Upload Dataset -->
+<div class="modal fade" id="uploadDatasetModal" tabindex="-1" aria-labelledby="uploadDatasetModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="uploadDatasetModalLabel">
+                    <i class="ph ph-upload me-2"></i>Upload Dataset Ulasan
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('dataset_upload') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="ph ph-file-csv me-1"></i>Pilih File CSV
+                        </label>
+                        <input type="file" name="file" class="form-control" accept=".csv" required>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="ph ph-info me-2"></i>
+                        <strong>Format CSV yang dibutuhkan:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li><strong>Ulasan</strong> - Teks ulasan produk</li>
+                            <li><strong>Tanggal</strong> - Tanggal review</li>
+                            <li><strong>Username</strong> - Nama pengguna</li>
+                        </ul>
+                        <small class="text-muted">Data akan diproses otomatis untuk analisis sentimen menggunakan model SVM & Naive Bayes</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="ph ph-x me-1"></i>Batal
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ph ph-upload me-1"></i>Upload Dataset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.sentiment-positive {
+    background: linear-gradient(135deg, #2E8B57, #43A047);
+}
+
+.sentiment-negative {
+    background: linear-gradient(135deg, #DC143C, #D32F2F);
+}
+
+.sentiment-neutral {
+    background: linear-gradient(135deg, #FFD700, #FFA000);
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.table thead th {
+    background: linear-gradient(135deg, #2E8B57, #1B5E20) !important;
+    color: white !important;
+    border: none !important;
+    font-weight: 600;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(46, 139, 87, 0.05);
+}
+
+.ulasan-text {
+    max-width: 400px;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.badge {
+    font-size: 0.8rem;
+    padding: 0.5em 0.8em;
+    border-radius: 12px;
+}
+
+.modal-header {
+    border-radius: 15px 15px 0 0;
+}
+
+.alert {
+    border-radius: 12px;
+    border: none;
+}
+
+.pagination .page-link {
+    border-radius: 8px;
+    margin: 0 2px;
+    color: #2E8B57;
+    border: 1px solid #dee2e6;
+}
+
+.pagination .page-link:hover {
+    background-color: #2E8B57;
+    color: white;
+    border-color: #2E8B57;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #2E8B57;
+    border-color: #2E8B57;
+}
+</style>
+
+<!-- JavaScript untuk Pagination dan Search -->
+<script>
+let currentPage = 1;
+const rowsPerPage = 10;
+let allRows = [];
+let filteredRows = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializePagination();
+});
+
+function initializePagination() {
+    const table = document.getElementById('datasetTable');
+    const tbody = table.querySelector('tbody');
+    allRows = Array.from(tbody.querySelectorAll('tr')).filter(row => !row.querySelector('td[colspan]'));
+    filteredRows = [...allRows];
+    
+    if (allRows.length > 0) {
+        renderTable();
+        renderPagination();
+    }
+}
+
+function renderTable() {
+    const table = document.getElementById('datasetTable');
+    const tbody = table.querySelector('tbody');
+    
+    // Clear tbody
+    tbody.innerHTML = '';
+    
+    if (filteredRows.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center py-5">
+                    <div class="text-center">
+                        <i class="ph ph-magnifying-glass" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <h5 class="text-muted mt-3">Tidak ada data yang ditemukan</h5>
+                        <p class="text-muted">Coba ubah kata kunci pencarian</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        document.getElementById('pagination').innerHTML = '';
+        updateShowingInfo(0, 0, 0);
+        return;
+    }
+    
+    const start = (currentPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const rowsToShow = filteredRows.slice(start, end);
+    
+    rowsToShow.forEach(row => {
+        tbody.appendChild(row.cloneNode(true));
+    });
+    
+    updateShowingInfo(start + 1, Math.min(end, filteredRows.length), filteredRows.length);
+}
+
+function renderPagination() {
+    const pagination = document.getElementById('pagination');
+    const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+    
+    if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let paginationHTML = '';
+    
+    // Previous button
+    paginationHTML += `
+        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">
+                <i class="ph ph-caret-left"></i>
+            </a>
+        </li>
+    `;
+    
+    // Page numbers
+    let startPage = Math.max(1, currentPage - 2);
+    let endPage = Math.min(totalPages, currentPage + 2);
+    
+    if (startPage > 1) {
+        paginationHTML += `<li class="page-item"><a class="page-link" href="#" onclick="changePage(1)">1</a></li>`;
+        if (startPage > 2) {
+            paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+        paginationHTML += `
+            <li class="page-item ${i === currentPage ? 'active' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+            </li>
+        `;
+    }
+    
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+        paginationHTML += `<li class="page-item"><a class="page-link" href="#" onclick="changePage(${totalPages})">${totalPages}</a></li>`;
+    }
+    
+    // Next button
+    paginationHTML += `
+        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">
+                <i class="ph ph-caret-right"></i>
+            </a>
+        </li>
+    `;
+    
+    pagination.innerHTML = paginationHTML;
+}
+
+function changePage(page) {
+    const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+    if (page < 1 || page > totalPages) return;
+    
+    currentPage = page;
+    renderTable();
+    renderPagination();
+}
+
+function updateShowingInfo(start, end, total) {
+    document.getElementById('showingStart').textContent = start;
+    document.getElementById('showingEnd').textContent = end;
+    document.getElementById('totalRecords').textContent = total;
+}
+
+function searchTable() {
+    const input = document.getElementById("searchInput");
+    const filter = input.value.toLowerCase();
+    
+    if (filter === '') {
+        filteredRows = [...allRows];
+    } else {
+        filteredRows = allRows.filter(row => {
+            const ulasanCell = row.children[1]; // Kolom ulasan
+            const ulasanText = ulasanCell.textContent || ulasanCell.innerText;
+            return ulasanText.toLowerCase().indexOf(filter) > -1;
+        });
+    }
+    
+    currentPage = 1;
+    renderTable();
+    renderPagination();
+}
+
+// Prevent form submission on Enter in search box
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

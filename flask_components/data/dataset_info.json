@@ -1,0 +1,17 @@
+{
+  "total_rows": 571,
+  "total_columns": 3,
+  "columns": [
+    "Ulasan",
+    "Tanggal",
+    "Username"
+  ],
+  "missing_values": {
+    "Ulasan": 0,
+    "Tanggal": 0,
+    "Username": 0
+  },
+  "avg_review_length": 63.443082311733804,
+  "min_review_length": 2,
+  "max_review_length": 174
+}

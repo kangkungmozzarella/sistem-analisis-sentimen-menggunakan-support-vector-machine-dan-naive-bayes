@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Sentimen Ulasan E-commerce - SVM & Naive Bayes</title>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='images/logo/favicon.png') }}">
+    <style>
+        :root {
+            --primary-color: #2E8B57;
+            --secondary-color: #1B5E20;
+            --accent-color: #FF6B35;
+            --negative-color: #DC143C;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --gradient-primary: linear-gradient(135deg, #2E8B57, #1B5E20);
+            --gradient-secondary: linear-gradient(135deg, #FF6B35, #FF5722);
+            --gradient-sentiment: linear-gradient(135deg, #2E8B57, #DC143C);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            margin: 0 10px;
+            transition: color 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+
+        .btn-admin {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 139, 87, 0.3);
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--gradient-primary);
+            padding: 120px 0 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" stroke-width="0.5" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1.5rem;
+            animation: slideInUp 1s ease-out;
+        }
+
+        .hero .lead {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            animation: slideInUp 1s ease-out 0.2s both;
+        }
+
+        .hero-stats {
+            animation: slideInUp 1s ease-out 0.4s both;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Demo Section */
+        .demo-section {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .demo-input {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 120px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+
+        .demo-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(46, 139, 87, 0.1);
+        }
+
+        .btn-predict {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 139, 87, 0.3);
+            color: white;
+        }
+
+        .btn-sample {
+            background: var(--gradient-secondary);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-sample:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+            color: white;
+        }
+
+        .result-card {
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .result-positive {
+            background: linear-gradient(135deg, #2E8B57, #43A047);
+            color: white;
+        }
+        
+        .result-positive .confidence-text {
+            color: #E8F5E8;
+            font-weight: 700;
+        }
+
+        .result-negative {
+            background: linear-gradient(135deg, #DC143C, #D32F2F);
+            color: white;
+        }
+        
+        .result-negative .confidence-text {
+            color: #FFE5E5;
+            font-weight: 700;
+        }
+
+        .result-neutral {
+            background: linear-gradient(135deg, #FFD700, #FFA000);
+            color: #2c3e50;
+        }
+        
+        .result-neutral .confidence-text {
+            color: #8B4513;
+            font-weight: 700;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Info Section */
+        .info-section {
+            padding: 80px 0;
+        }
+
+        .info-card {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .info-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+
+        .methodology-step {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero .lead {
+                font-size: 1.1rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .navbar-nav {
+                text-align: center;
+            }
+            
+            .btn-admin {
+                margin-top: 10px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Model comparison badges */
+        .model-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin: 2px;
+            border: 2px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .badge-svm {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .badge-nb {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="ph ph-chat-circle-text me-2"></i>Sentiment Analysis
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Beranda</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#demo">Demo</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#tentang">Tentang</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Kontak</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <a href="/admin/login" class="btn btn-admin">
+                        <i class="ph ph-sign-in me-2"></i>Login Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 hero-content">
+                    <h1>Analisis Sentimen Ulasan E-commerce</h1>
+                    <p class="lead">
+                        Sistem analisis sentimen berbasis Machine Learning untuk klasifikasi otomatis ulasan produk 
+                        Tokopedia menggunakan algoritma Support Vector Machine (SVM) dan Naive Bayes
+                    </p>
+                    <div class="row hero-stats mt-4">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <span class="stat-number">571</span>
+                                <span class="stat-label">Data Ulasan</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <span class="stat-number">2</span>
+                                <span class="stat-label">Model ML</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <span class="stat-number">TF-IDF</span>
+                                <span class="stat-label">Feature Extraction</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <span class="stat-number">95%+</span>
+                                <span class="stat-label">Akurasi</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <div class="hero-visual">
+                        <i class="ph ph-chat-circle-text" style="font-size: 15rem; color: rgba(255,255,255,0.2);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="demo-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2>Demo Analisis Sentimen</h2>
+                <p class="lead">Coba analisis sentimen ulasan produk e-commerce secara real-time</p>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="demo-card">
+                        <form id="demoForm">
+                            <div class="mb-3">
+                                <label for="reviewText" class="form-label fw-bold">
+                                    <i class="ph ph-chat-circle me-2"></i>Masukkan Ulasan Produk
+                                </label>
+                                <textarea 
+                                    class="form-control demo-input" 
+                                    id="reviewText" 
+                                    rows="4" 
+                                    placeholder="Contoh: Produk bagus banget, kualitas oke, pengiriman cepat. Recommended!"
+                                    required>
+                                </textarea>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center mb-3">
+                                <button type="submit" class="btn-predict">
+                                    <i class="ph ph-brain me-2"></i>Analisis Sentimen
+                                </button>
+                                <button type="button" class="btn btn-sample" onclick="fillSampleReview('positive')">
+                                    <i class="ph ph-smiley me-1"></i>Contoh Positif
+                                </button>
+                                <button type="button" class="btn btn-sample" onclick="fillSampleReview('negative')">
+                                    <i class="ph ph-smiley-sad me-1"></i>Contoh Negatif
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div id="loadingDiv" class="loading">
+                            <div class="spinner"></div>
+                            <p class="mt-2">Menganalisis sentimen...</p>
+                        </div>
+                        
+                        <div id="resultDiv"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Section -->
+    <section class="info-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2>Mengapa SVM & Naive Bayes untuk Analisis Sentimen?</h2>
+                <p class="lead">Dua algoritma Machine Learning terbaik untuk klasifikasi teks</p>
+            </div>
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="ph ph-brain"></i>
+                        </div>
+                        <h4>Support Vector Machine</h4>
+                        <p>SVM dengan kernel linear sangat efektif untuk klasifikasi teks dengan tingkat akurasi tinggi dan dapat menangani data dimensi tinggi</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="ph ph-chart-pie"></i>
+                        </div>
+                        <h4>Multinomial Naive Bayes</h4>
+                        <p>Naive Bayes sangat cepat dalam training dan prediksi, cocok untuk real-time analysis dengan performa yang sangat baik pada text data</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="ph ph-storefront"></i>
+                        </div>
+                        <h4>Aplikasi E-commerce</h4>
+                        <p>Membantu bisnis e-commerce memahami sentimen pelanggan untuk meningkatkan produk dan layanan berdasarkan feedback real</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="tentang" class="about-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2>Metodologi Penelitian</h2>
+                <p class="lead">5 tahap utama dalam pengembangan sistem analisis sentimen</p>
+            </div>
+            <div class="row">
+                <div class="col-lg-2 col-md-4 col-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">1</div>
+                        <h6>Data Collection</h6>
+                        <p>Scraping 571 ulasan produk dari Tokopedia tahun 2024</p>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">2</div>
+                        <h6>Auto-Labeling</h6>
+                        <p>Lexicon-based labeling untuk sentimen positif dan negatif</p>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">3</div>
+                        <h6>Preprocessing</h6>
+                        <p>Text cleaning, stopword removal, dan stemming Sastrawi</p>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">4</div>
+                        <h6>Feature Extraction</h6>
+                        <p>TF-IDF vectorization dengan unigram dan bigram</p>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">5</div>
+                        <h6>Model Training</h6>
+                        <p>Training dan evaluasi model SVM vs Naive Bayes</p>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">6</div>
+                        <h6>Deployment</h6>
+                        <p>Implementasi sistem prediksi real-time dengan Flask</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h4>Analisis Sentimen E-commerce</h4>
+                        <p>Sistem analisis sentimen berbasis Machine Learning untuk mengklasifikasikan ulasan produk e-commerce menggunakan algoritma SVM dan Naive Bayes.</p>
+                        <div class="mt-3">
+                            <i class="ph ph-database me-2"></i>571 Data Ulasan Tokopedia<br>
+                            <i class="ph ph-calendar me-2"></i>Dataset Tahun 2024<br>
+                            <i class="ph ph-brain me-2"></i>SVM & Naive Bayes Models
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5>Teknologi & Tools</h5>
+                        <div class="row">
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li>• Python & Scikit-learn</li>
+                                    <li>• Flask Web Framework</li>
+                                    <li>• TF-IDF Vectorization</li>
+                                    <li>• Sastrawi NLP</li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li>• Support Vector Machine</li>
+                                    <li>• Multinomial Naive Bayes</li>
+                                    <li>• Text Preprocessing</li>
+                                    <li>• Sentiment Classification</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Analisis Sentimen E-commerce. Penelitian untuk optimalisasi customer experience.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample reviews
+        const sampleReviews = {
+            positive: [
+                "Produk bagus banget, kualitas oke, pengiriman cepat. Recommended!",
+                "Barang sesuai deskripsi, seller ramah, packing rapih. Terima kasih!",
+                "Kualitas mantap, harga worth it, fast respon seller. Top deh!",
+                "Produk ori, pengiriman super cepat, pelayanan memuaskan. Love it!"
+            ],
+            negative: [
+                "Barang jelek, tidak sesuai gambar, mengecewakan sekali",
+                "Produk rusak, seller tidak responsive, rugi beli disini",
+                "Kualitas buruk, mahal tapi tidak sebanding, tidak recommended",
+                "Pengiriman lama, barang cacat, pelayanan mengecewakan"
+            ]
+        };
+
+        // Fill sample review
+        function fillSampleReview(sentiment) {
+            const reviews = sampleReviews[sentiment];
+            const randomReview = reviews[Math.floor(Math.random() * reviews.length)];
+            document.getElementById('reviewText').value = randomReview;
+        }
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar transparency on scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+            }
+        });
+
+        // Demo prediction form
+        document.getElementById('demoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const reviewText = document.getElementById('reviewText').value.trim();
+            
+            if (!reviewText) {
+                alert('Mohon masukkan teks ulasan!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loadingDiv').style.display = 'block';
+            document.getElementById('resultDiv').innerHTML = '';
+
+            // Simulate prediction (replace with actual API call to Flask)
+            setTimeout(function() {
+                // Simple keyword-based demo prediction
+                const positiveWords = ['bagus', 'baik', 'mantap', 'recommended', 'cepat', 'memuaskan', 'oke', 'suka', 'love', 'top', 'ori', 'rapih'];
+                const negativeWords = ['jelek', 'buruk', 'kecewa', 'rusak', 'lambat', 'mahal', 'cacat', 'mengecewakan', 'tidak'];
+                
+                const text = reviewText.toLowerCase();
+                let positiveCount = positiveWords.filter(word => text.includes(word)).length;
+                let negativeCount = negativeWords.filter(word => text.includes(word)).length;
+                
+                let sentiment, svmConfidence, nbConfidence, resultClass;
+                
+                if (positiveCount > negativeCount) {
+                    sentiment = 'Positif';
+                    svmConfidence = 0.85 + Math.random() * 0.10;
+                    nbConfidence = 0.80 + Math.random() * 0.15;
+                    resultClass = 'result-positive';
+                } else if (negativeCount > positiveCount) {
+                    sentiment = 'Negatif';
+                    svmConfidence = 0.80 + Math.random() * 0.15;
+                    nbConfidence = 0.85 + Math.random() * 0.10;
+                    resultClass = 'result-negative';
+                } else {
+                    sentiment = 'Netral';
+                    svmConfidence = 0.60 + Math.random() * 0.20;
+                    nbConfidence = 0.65 + Math.random() * 0.20;
+                    resultClass = 'result-neutral';
+                }
+
+                document.getElementById('loadingDiv').style.display = 'none';
+                
+                document.getElementById('resultDiv').innerHTML = `
+                    <div class="result-card ${resultClass}">
+                        <h4><i class="ph ph-chat-circle-text me-2"></i>Hasil Analisis Sentimen</h4>
+                        <div class="row mt-3">
+                            <div class="col-md-4 text-center">
+                                <h3>${sentiment}</h3>
+                                <small>Prediksi Sentimen</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="mb-2">
+                                    <span class="model-badge badge-svm confidence-text">SVM: ${(svmConfidence*100).toFixed(1)}%</span>
+                                </div>
+                                <div>
+                                    <span class="model-badge badge-nb confidence-text">NB: ${(nbConfidence*100).toFixed(1)}%</span>
+                                </div>
+                                <small class="d-block mt-1 confidence-text">Confidence Score</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h6>${sentiment === 'Positif' ? '😊 Ulasan Positif' : sentiment === 'Negatif' ? '😔 Ulasan Negatif' : '😐 Ulasan Netral'}</h6>
+                                <small>Interpretasi</small>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <small><i class="ph ph-info me-2"></i>
+                                Ini adalah demo prediksi. Untuk hasil yang lebih akurat dengan model yang telah dilatih, 
+                                silakan login sebagai admin untuk menggunakan sistem lengkap.
+                            </small>
+                        </div>
+                    </div>
+                `;
+            }, 2000);
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('.info-card, .methodology-step').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+
+        // Auto-resize textarea
+        const textarea = document.getElementById('reviewText');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+
+        // Add some sample data on page load
+        window.addEventListener('load', function() {
+            // Optional: Add typing animation for placeholder
+            const placeholders = [
+                "Produk bagus banget, kualitas oke, pengiriman cepat. Recommended!",
+                "Barang jelek, tidak sesuai gambar, mengecewakan sekali",
+                "Seller responsif, packing aman, harga sesuai kualitas",
+                "Pengiriman lama, produk tidak sesuai ekspektasi"
+            ];
+            
+            let currentPlaceholder = 0;
+            setInterval(() => {
+                if (document.getElementById('reviewText').value === '') {
+                    document.getElementById('reviewText').placeholder = placeholders[currentPlaceholder];
+                    currentPlaceholder = (currentPlaceholder + 1) % placeholders.length;
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

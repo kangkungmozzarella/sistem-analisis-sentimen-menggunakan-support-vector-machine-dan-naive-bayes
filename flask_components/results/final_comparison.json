@@ -1,0 +1,23 @@
+{
+  "winners": {
+    "accuracy": "SVM",
+    "speed": "Naive Bayes",
+    "f1_score": "SVM"
+  },
+  "recommendation": {
+    "best_model": "SVM",
+    "reasoning": "Based on overall performance metrics"
+  },
+  "performance_summary": {
+    "svm": {
+      "test_accuracy": 0.956989247311828,
+      "test_f1": 0.9488758553274683,
+      "training_time": 0.04193258285522461
+    },
+    "naive_bayes": {
+      "test_accuracy": 0.9247311827956989,
+      "test_f1": 0.8885685108427944,
+      "training_time": 0.020595073699951172
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "steps": [
+    "text_cleaning",
+    "stopword_removal",
+    "stemming"
+  ],
+  "statistics": {
+    "original_avg_length": 63.443082311733804,
+    "clean_avg_length": 60.85288966725044,
+    "preprocessed_avg_length": 50.359019264448335,
+    "data_before_cleaning": 571,
+    "data_after_cleaning": 568
+  }
+}

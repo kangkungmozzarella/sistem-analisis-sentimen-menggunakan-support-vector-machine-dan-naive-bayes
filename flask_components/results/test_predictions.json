@@ -1,0 +1,127 @@
+[
+  {
+    "review": "Produk bagus banget, kualitas oke, pengiriman cepat. Recommended!",
+    "prediction_result": {
+      "SVM": {
+        "prediksi": "Positif",
+        "confidence": 0.999998183006942,
+        "probabilitas": {
+          "Positif": 0.999998183006942,
+          "Negatif": 1.8169930579679232e-06
+        }
+      },
+      "Naive Bayes": {
+        "prediksi": "Positif",
+        "confidence": 0.9929216452240278,
+        "probabilitas": {
+          "Positif": 0.9929216452240278,
+          "Negatif": 0.007078354775971139
+        }
+      },
+      "input": {
+        "teks_asli": "Produk bagus banget, kualitas oke, pengiriman cepat. Recommended!",
+        "teks_preprocessed": "produk bagus banget kualitas oke kirim cepat recommended"
+      }
+    }
+  },
+  {
+    "review": "Barang jelek, tidak sesuai gambar, mengecewakan sekali",
+    "prediction_result": {
+      "SVM": {
+        "prediksi": "Positif",
+        "confidence": 0.966821927980158,
+        "probabilitas": {
+          "Positif": 0.966821927980158,
+          "Negatif": 0.03317807201984204
+        }
+      },
+      "Naive Bayes": {
+        "prediksi": "Positif",
+        "confidence": 0.9618077099893194,
+        "probabilitas": {
+          "Positif": 0.9618077099893194,
+          "Negatif": 0.038192290010680016
+        }
+      },
+      "input": {
+        "teks_asli": "Barang jelek, tidak sesuai gambar, mengecewakan sekali",
+        "teks_preprocessed": "barang jelek sesuai gambar kecewa sekali"
+      }
+    }
+  },
+  {
+    "review": "Harga mahal tapi kualitas biasa aja",
+    "prediction_result": {
+      "SVM": {
+        "prediksi": "Positif",
+        "confidence": 0.9611198835864865,
+        "probabilitas": {
+          "Positif": 0.9611198835864865,
+          "Negatif": 0.03888011641351345
+        }
+      },
+      "Naive Bayes": {
+        "prediksi": "Positif",
+        "confidence": 0.9595562593480677,
+        "probabilitas": {
+          "Positif": 0.9595562593480677,
+          "Negatif": 0.040443740651931674
+        }
+      },
+      "input": {
+        "teks_asli": "Harga mahal tapi kualitas biasa aja",
+        "teks_preprocessed": "harga mahal kualitas biasa aja"
+      }
+    }
+  },
+  {
+    "review": "Pelayanan ramah, barang ori, packing rapih. Terima kasih!",
+    "prediction_result": {
+      "SVM": {
+        "prediksi": "Positif",
+        "confidence": 0.993433287331053,
+        "probabilitas": {
+          "Positif": 0.993433287331053,
+          "Negatif": 0.006566712668947011
+        }
+      },
+      "Naive Bayes": {
+        "prediksi": "Positif",
+        "confidence": 0.9905018069377501,
+        "probabilitas": {
+          "Positif": 0.9905018069377501,
+          "Negatif": 0.009498193062248599
+        }
+      },
+      "input": {
+        "teks_asli": "Pelayanan ramah, barang ori, packing rapih. Terima kasih!",
+        "teks_preprocessed": "layan ramah barang ori packing rapih terima kasih"
+      }
+    }
+  },
+  {
+    "review": "Produk rusak, tidak bisa dipakai",
+    "prediction_result": {
+      "SVM": {
+        "prediksi": "Positif",
+        "confidence": 0.7985095028481459,
+        "probabilitas": {
+          "Positif": 0.7985095028481459,
+          "Negatif": 0.20149049715185385
+        }
+      },
+      "Naive Bayes": {
+        "prediksi": "Positif",
+        "confidence": 0.9509146913866922,
+        "probabilitas": {
+          "Positif": 0.9509146913866922,
+          "Negatif": 0.049085308613307996
+        }
+      },
+      "input": {
+        "teks_asli": "Produk rusak, tidak bisa dipakai",
+        "teks_preprocessed": "produk rusak bisa pakai"
+      }
+    }
+  }
+]

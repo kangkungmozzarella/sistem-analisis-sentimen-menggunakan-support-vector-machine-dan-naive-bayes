@@ -1,0 +1,6 @@
+Metrik,SVM,Naive Bayes
+Accuracy,0.9570,0.9247
+Precision,0.9589,0.8551
+Recall,0.9570,0.9247
+F1-Score,0.9489,0.8886
+Training Time (s),0.0419,0.0206

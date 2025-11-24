@@ -1,0 +1,29 @@
+{
+  "research_title": "ANALISIS SENTIMEN ULASAN PRODUK E-COMMERCE PADA TOKOPEDIA MENGGUNAKAN ALGORITMA SUPPORT VECTOR MACHINE (SVM) DAN ALGORITMA NAIVE BAYES",
+  "dataset_overview": {
+    "total_data_awal": 571,
+    "data_setelah_preprocessing": 568,
+    "data_untuk_klasifikasi_binary": 463
+  },
+  "results": {
+    "svm_metrics": {
+      "accuracy": 0.956989247311828,
+      "precision": 0.9589008363201912,
+      "recall": 0.956989247311828,
+      "f1_score": 0.9488758553274683,
+      "training_time": 0.04193258285522461
+    },
+    "nb_metrics": {
+      "accuracy": 0.9247311827956989,
+      "precision": 0.8551277604347323,
+      "recall": 0.9247311827956989,
+      "f1_score": 0.8885685108427944,
+      "training_time": 0.020595073699951172
+    }
+  },
+  "conclusion": {
+    "best_model": "SVM",
+    "svm_wins": 4,
+    "nb_wins": 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "test_size": 0.2,
+  "random_state": 42,
+  "total_data": 463,
+  "train_size": 370,
+  "test_size_actual": 93,
+  "train_distribution": {
+    "Positif": 340,
+    "Negatif": 30
+  },
+  "test_distribution": {
+    "Positif": 86,
+    "Negatif": 7
+  },
+  "train_percentages": {
+    "Positif": 91.8918918918919,
+    "Negatif": 8.108108108108109
+  },
+  "test_percentages": {
+    "Positif": 92.47311827956989,
+    "Negatif": 7.526881720430108
+  }
+}
